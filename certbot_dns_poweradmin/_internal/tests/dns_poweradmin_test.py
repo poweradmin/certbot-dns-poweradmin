@@ -93,13 +93,16 @@ class AuthenticatorTest(test_util.TempDirTestCase, dns_test_common.BaseAuthentic
         with self.assertRaises(errors.PluginError):
             auth._get_poweradmin_client()
 
-    def _validate_with_url(self, api_url: str) -> None:
+    def _validate_with_url(
+        self, api_url: str, allow_insecure_http: str | list[str] | None = None
+    ) -> None:
         auth = Authenticator(self.config, "poweradmin")
         credentials = mock.MagicMock(
             conf=lambda key: {
                 "api-url": api_url,
                 "api-key": API_KEY,
                 "api-version": API_VERSION,
+                "allow-insecure-http": allow_insecure_http,
             }[key]
         )
         auth._validate_credentials(credentials)
@@ -221,11 +224,22 @@ class AuthenticatorTest(test_util.TempDirTestCase, dns_test_common.BaseAuthentic
                 self._validate_with_url(url)
             self.assertIn("malformed", str(context.exception))
 
-    def test_plain_http_url_logs_warning(self) -> None:
+    def test_plain_http_url_is_refused(self) -> None:
         """The API key would travel unencrypted over plain HTTP."""
-        with self.assertLogs(dns_poweradmin.logger, level="WARNING") as logs:
-            self._validate_with_url("http://poweradmin.example.com")
-        self.assertIn("plain HTTP", logs.output[0])
+        for value in (None, "", "false", "no", "0", ["true", "yes"]):
+            with self.subTest(value=value), self.assertRaises(errors.PluginError) as context:
+                self._validate_with_url("http://poweradmin.example.com", value)
+            self.assertIn("dns_poweradmin_allow_insecure_http", str(context.exception))
+
+    def test_plain_http_url_with_opt_out_logs_warning(self) -> None:
+        """A trusted private network may opt out of the refusal, with a warning."""
+        for value in ("true", "TRUE", " yes ", "1"):
+            with (
+                self.subTest(value=value),
+                self.assertLogs(dns_poweradmin.logger, level="WARNING") as logs,
+            ):
+                self._validate_with_url("http://poweradmin.example.com", value)
+            self.assertIn("plain HTTP", logs.output[0])
 
     def test_plain_http_loopback_url_logs_no_warning(self) -> None:
         """Loopback traffic never leaves the host, so plain HTTP is fine."""

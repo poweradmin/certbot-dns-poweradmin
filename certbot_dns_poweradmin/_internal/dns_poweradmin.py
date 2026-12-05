@@ -71,7 +71,7 @@ class Authenticator(dns_common.DNSAuthenticator):
 
         if not api_url:
             raise errors.PluginError("PowerAdmin API URL is required (dns_poweradmin_api_url)")
-        self._validate_api_url(api_url)
+        self._validate_api_url(api_url, lambda: credentials.conf("allow-insecure-http"))
         if not api_key:
             raise errors.PluginError("PowerAdmin API key is required (dns_poweradmin_api_key)")
         # requests refuses a header value with leading whitespace or CR/LF
@@ -98,7 +98,9 @@ class Authenticator(dns_common.DNSAuthenticator):
             )
 
     @staticmethod
-    def _validate_api_url(api_url: str) -> None:
+    def _validate_api_url(
+        api_url: str, allow_insecure_http: Callable[[], str | None] = lambda: None
+    ) -> None:
         # Any '@' may mark embedded credentials (even in a URL too malformed
         # to parse), so such a URL is never echoed back.
         shown = "<hidden, contains '@'>" if "@" in api_url else api_url
@@ -132,6 +134,16 @@ class Authenticator(dns_common.DNSAuthenticator):
                 f"without the /api path (got: {shown})"
             )
         if parsed.scheme == "http" and not Authenticator._is_loopback(parsed.hostname):
+            # Read lazily: only a remote plain-HTTP URL needs the opt-out key
+            # configobj turns a value with a comma into a list, which never opts out
+            opt_out = allow_insecure_http()
+            if not isinstance(opt_out, str) or opt_out.strip().lower() not in ("true", "yes", "1"):
+                raise errors.PluginError(
+                    "PowerAdmin API URL uses plain HTTP, so the API key would be sent "
+                    "unencrypted. Use https:// for dns_poweradmin_api_url, or set "
+                    "dns_poweradmin_allow_insecure_http = true in the credentials file "
+                    "if the connection stays on a trusted private network."
+                )
             logger.warning(
                 "PowerAdmin API URL uses plain HTTP; the API key is sent unencrypted. "
                 "Use https:// for dns_poweradmin_api_url."

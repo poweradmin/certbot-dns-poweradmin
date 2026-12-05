@@ -157,8 +157,11 @@ certbot plugins  # should show dns-poweradmin
   without the `/api` path — the plugin appends `/api/v2` itself
 - The URL must not redirect (e.g. `http://` to `https://`); the plugin refuses
   redirects and asks you to configure the final URL directly
-- Use `https://`: the plugin warns when the URL is plain `http://` (except
-  for `localhost`/loopback), since the API key would be sent unencrypted
+- Use `https://`: the plugin refuses a plain `http://` URL (except for
+  `localhost`/loopback), since the API key would be sent unencrypted. If the
+  connection stays on a trusted private network (for example a Docker network),
+  add `dns_poweradmin_allow_insecure_http = true` to the credentials file; the
+  plugin then accepts the URL with a warning
 - Do not put a username or password in the URL; such a URL is rejected
 - Check that your API key has the required permissions
 
