@@ -56,6 +56,9 @@ packages = ["certbot_dns_poweradmin"]
 # Tests stay in the sdist for packagers but are not installed.
 exclude = ["certbot_dns_poweradmin/_internal/tests"]
 
+[tool.hatch.build.targets.sdist]
+exclude = ["AGENTS.md", "CLAUDE.md", "CLAUDE.local.md"]
+
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
