@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.4.0](https://github.com/poweradmin/certbot-dns-poweradmin/compare/v0.3.3...v0.4.0) (2026-12-06)
+
+
+### ⚠ BREAKING CHANGES
+
+* refuse a plain HTTP API URL outside loopback unless dns_poweradmin_allow_insecure_http is set
+
+### Features
+
+* refuse a plain HTTP API URL outside loopback unless dns_poweradmin_allow_insecure_http is set ([d6b0f75](https://github.com/poweradmin/certbot-dns-poweradmin/commit/d6b0f750875c3a4c7fb5af6c226c33937609f9fb))
+
 ## [0.3.3](https://github.com/poweradmin/certbot-dns-poweradmin/compare/v0.3.2...v0.3.3) (2026-11-20)
 
 
