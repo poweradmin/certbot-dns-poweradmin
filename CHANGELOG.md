@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.4.1](https://github.com/poweradmin/certbot-dns-poweradmin/compare/v0.4.0...v0.4.1) (2026-12-24)
+
+
+### Documentation
+
+* add 0.4.x to the version compatibility table ([221e6fd](https://github.com/poweradmin/certbot-dns-poweradmin/commit/221e6fd08ee79891409b818906cb3b6ae9de8a88))
+* add 0.4.x to the version compatibility table ([edc51b5](https://github.com/poweradmin/certbot-dns-poweradmin/commit/edc51b538ff1b34e8b046422e8ab381abf622bfb))
+* add 0.4.x to the version compatibility table ([#86](https://github.com/poweradmin/certbot-dns-poweradmin/issues/86)) ([221e6fd](https://github.com/poweradmin/certbot-dns-poweradmin/commit/221e6fd08ee79891409b818906cb3b6ae9de8a88))
+
 ## [0.4.0](https://github.com/poweradmin/certbot-dns-poweradmin/compare/v0.3.3...v0.4.0) (2026-12-06)
 
 
