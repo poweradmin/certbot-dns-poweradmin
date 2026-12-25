@@ -58,24 +58,38 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v7.1.0
         with:
-          python-version: "3.12"
+          # The last one listed is the default "python".
+          python-version: |
+            3.10
+            3.12
 
       # Mirrors .github/workflows/audit.yml: resolve a real end-user install
       # and audit it, so a known-vulnerable dependency set cannot reach PyPI.
       - name: Resolve runtime dependencies
         run: |
-          python -m venv .audit-venv
-          .audit-venv/bin/pip install --upgrade pip
-          .audit-venv/bin/pip install .
-          .audit-venv/bin/pip freeze --exclude-editable \
-            | grep -v '^certbot-dns-poweradmin' > runtime-requirements.txt
-          cat runtime-requirements.txt
+          for v in 3.10 3.12; do
+            "python$v" -m venv ".audit-venv-$v"
+            ".audit-venv-$v/bin/pip" install --upgrade pip
+            ".audit-venv-$v/bin/pip" install .
+            ".audit-venv-$v/bin/pip" freeze --exclude-editable \
+              | grep -v '^certbot-dns-poweradmin' > "runtime-requirements-$v.txt"
+            echo "== Python $v"
+            cat "runtime-requirements-$v.txt"
+          done
 
+      # The lists are complete pins, so audit them as is, without resolving
+      # the 3.10 list again on 3.12. Both run even if the first one fails.
       - name: Audit runtime dependencies
         run: |
           python -m pip install --upgrade pip
           pip install pip-audit
-          pip-audit --requirement runtime-requirements.txt --strict
+          status=0
+          for v in 3.10 3.12; do
+            echo "== Python $v"
+            pip-audit --requirement "runtime-requirements-$v.txt" \
+              --strict --no-deps --disable-pip || status=1
+          done
+          exit "$status"
 
   build:
     needs: [test, audit]
